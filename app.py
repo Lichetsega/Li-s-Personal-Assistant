@@ -3,6 +3,7 @@ import logging
 import asyncio
 from typing import List, Optional
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request, UploadFile, File, Query, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
@@ -22,6 +23,15 @@ app = FastAPI(
     title="Li's AI Portfolio Assistant",
     description="Interactive Web Interface powered by FastAPI, Groq Whisper, and Gemini AI",
     version="2.1.0"
+)
+
+# Enable Cross-Origin Resource Sharing (CORS) for external portfolio integration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 def get_client_ip(request: Request) -> str:
@@ -77,6 +87,11 @@ async def serve_index():
     if os.path.exists(index_path):
         return FileResponse(index_path)
     return HTMLResponse(content="<h1>Li's AI Portfolio Assistant Server Running</h1>")
+
+@app.get("/api/health")
+async def health_check():
+    """Lightweight endpoint for keep-alive pings and status checks."""
+    return {"status": "online", "assistant": "Li's AI Virtual Assistant"}
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat_endpoint(request_obj: Request, body: ChatRequest):
