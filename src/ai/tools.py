@@ -15,7 +15,7 @@ def tool_get_weather(city: str = "London") -> str:
 # 2. News Tool
 def tool_get_news(category: str = "general") -> str:
     """Fetch top current news headlines."""
-    return get_news(limit=4)
+    return get_news(limit=4,category=category)
 
 # 4. Task Management Tools
 def tool_add_task(task_text: str) -> str:
@@ -73,11 +73,18 @@ GEMINI_TOOL_DECLARATIONS = [
     },
     {
         "name": "get_news",
-        "description": "Fetch top current news headlines.",
+        "description": "Fetch top current news headlines for a specific category.",
         "parameters": {
             "type": "OBJECT",
             "properties": {
-                "category": {"type": "STRING", "description": "News category e.g. general, technology"}
+                "category": {
+                    "type": "STRING",
+                    "description": "The news category to fetch. Use 'general' if the user doesn't specify one.",
+                    "enum": [
+                        "general", "business", "entertainment", "health",
+                        "science", "sports", "technology"
+                    ]
+                }
             }
         }
     },
